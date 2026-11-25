@@ -824,3 +824,245 @@ li a,
     animation-range: 0 45svh;
   }
 }
+
+/* Holiday lights (holiday-lights.tsx). A string of bulbs looped across
+   the top of the page, above the content but never in the way of it.
+   Two strands are drawn and one shows: four swags on a phone, nine from
+   768px up. */
+.holiday-lights {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  /* Much taller than the wire's 48px, so the halos and the light the
+     bulbs spill down the page have room to fade out. */
+  height: 170px;
+  pointer-events: none;
+  z-index: 20;
+  overflow: clip;
+
+  /* How the bulbs answer the sky. --lights-glow is the halo's strength
+     and --lights-core how far the glass is lit, both 0 to 1, read from
+     the page's brightness (--sky-adapted: 0 at night, 1 by day) and the
+     sun's altitude (--sky-sun, degrees). */
+  --adapted: var(--sky-adapted, 1);
+  --sun: var(--sky-sun, 90);
+  /* Dusk runs 0 to 1 as the sun goes from 2° above the horizon to 6°
+     below, the stretch of civil twilight when real lights start to read.
+     By day the glass is half lit and the halo faint, the way fairy lights
+     look washed out at noon. Through dusk both come up. Once the page has
+     gone fully dark the halo eases back a little, because against the
+     navy even a soft one carries, and the eye has adapted to the dark. */
+  --lights-dusk: clamp(0, calc((2 - var(--sun)) / 8), 1);
+  --lights-core: calc(0.55 + 0.4 * var(--lights-dusk));
+  --lights-glow: calc(0.3 + 0.4 * var(--lights-dusk) - 0.15 * (1 - var(--adapted)));
+  /* The cord and sockets: dark green plastic, pulled toward the ink so it
+     stays readable against the navy at night. */
+  --lights-cord: color-mix(in oklab, oklch(0.36 0.06 155) 72%, var(--color-text));
+  /* How far things that are not lit from inside sink into the dark. */
+  --lights-night: calc(1 - var(--adapted));
+  --lights-brass: color-mix(in oklab, oklch(0.7 0.1 88), var(--color-bg) calc(var(--lights-night) * 40%));
+  /* The colour each bulb throws on the page (.holiday-spill). */
+  --spill-red: oklch(0.66 0.21 27 / 0.2);
+  --spill-green: oklch(0.78 0.18 150 / 0.15);
+  --spill-white: oklch(0.97 0.05 95 / 0.15);
+  --spill-blue: oklch(0.72 0.14 240 / 0.2);
+  --spill-orange: oklch(0.78 0.17 58 / 0.17);
+}
+.holiday-strand {
+  position: absolute;
+  inset: 0;
+}
+.holiday-strand.wide {
+  display: none;
+}
+@media (min-width: 768px) {
+  .holiday-strand.narrow {
+    display: none;
+  }
+  .holiday-strand.wide {
+    display: block;
+  }
+}
+.holiday-wire {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 48px;
+  overflow: visible;
+}
+/* The cord is a twisted pair in dark green plastic. It is drawn twice:
+   once solid, and once as short dashes of a lighter green laid along it,
+   which is how the twist catches the light. */
+.holiday-wire path {
+  fill: none;
+  stroke: var(--lights-cord);
+  stroke-width: 1.75px;
+  stroke-linejoin: round;
+}
+.holiday-wire path.twist {
+  stroke: color-mix(in oklab, var(--lights-cord) 55%, var(--color-bg));
+  stroke-width: 0.75px;
+  stroke-dasharray: 2 3;
+}
+.holiday-group {
+  position: absolute;
+  inset: 0;
+}
+
+/* A brass cup hook under each meeting of two swags, with the wire lying
+   in its cup. */
+.holiday-hook {
+  position: absolute;
+  top: 0;
+  margin-left: -3px;
+  overflow: visible;
+}
+.holiday-hook path {
+  fill: none;
+  stroke: var(--lights-brass);
+  stroke-width: 1.2px;
+  stroke-linecap: round;
+}
+
+/* The spill: the pools of colour the bulbs throw down the page, one
+   gradient per bulb (set inline). It only reads against a darkening
+   page, so it comes up with dusk and is not there at all by day. */
+.holiday-spill {
+  position: absolute;
+  inset: 0;
+  opacity: calc(0.65 * var(--lights-dusk));
+}
+
+/* A bulb is a vintage C9: opaque, ceramic-coated glass in a flame shape,
+   hanging under its socket, centred on the wire where it hangs and turned
+   about that point by its lean. The coating is paint, so the bulb keeps
+   its full colour by day (--unlit) and only gets a little lighter when it
+   is on (--lit); the glass shown is mixed between them by --lights-core.
+   Nothing shows through the coating, so there is no filament to see. A
+   lit bulb glows evenly, a little lighter through its middle, and that
+   comes up through dusk. By day the gloss does the work instead: a long
+   soft streak of sky down one shoulder and a shaded far edge, both of
+   which fade as the sky does. */
+.holiday-bulb {
+  /* 1 for a bulb that is on, 0 for a twinkler's dark glass. */
+  --on: 1;
+  --hot: color-mix(in oklab, var(--lit) 45%, oklch(0.97 0.05 90));
+  --day: calc(1 - var(--lights-dusk));
+  --rim:
+    inset -1.5px -1px 2px -0.5px color-mix(in oklab, var(--shade) calc((0.35 + 0.45 * var(--day)) * 100%), transparent),
+    inset 0 0 1px 0.25px color-mix(in oklab, var(--shade) 60%, transparent);
+  position: absolute;
+  width: 9px;
+  height: 15px;
+  margin-left: -4.5px;
+  margin-top: 4px;
+  border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+  transform-origin: 50% -4px;
+  rotate: var(--lean, 0deg);
+  background:
+    radial-gradient(
+      ellipse 22% 38% at 27% 36%,
+      rgb(255 255 255 / calc(0.25 + 0.4 * var(--day))) 0,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 62% 56% at 50% 50%,
+      color-mix(in oklab, var(--hot) calc(var(--on) * (0.1 + 0.75 * var(--lights-dusk)) * 100%), transparent) 0%,
+      transparent 100%
+    ),
+    color-mix(
+      in oklab,
+      oklch(0.3 0.04 265) calc((1 - var(--on)) * var(--lights-night) * 70%),
+      color-mix(in oklab, var(--lit) calc(var(--on) * var(--lights-core) * 100%), var(--unlit))
+    );
+  box-shadow: var(--rim);
+}
+/* The socket, a plastic collar gripping the neck of the glass, with a
+   line of the bulb's brass screw base showing under it. */
+.holiday-bulb::before {
+  content: "";
+  position: absolute;
+  left: 1.5px;
+  top: -5px;
+  width: 6px;
+  height: 7px;
+  border-radius: 1.5px 1.5px 1px 1px;
+  background:
+    linear-gradient(oklch(0.72 0.1 88), oklch(0.5 0.08 80)) bottom / 100% 1.5px no-repeat,
+    linear-gradient(
+      90deg,
+      var(--lights-cord),
+      color-mix(in oklab, var(--lights-cord) 70%, var(--color-bg)) 40%,
+      var(--lights-cord)
+    );
+}
+/* The halo: a tight bloom around the glass inside a wide, faint one. */
+.holiday-bulb::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--lit) 60%, transparent) 0%,
+    color-mix(in oklab, var(--lit) 26%, transparent) 22%,
+    color-mix(in oklab, var(--lit) 9%, transparent) 45%,
+    transparent 70%
+  );
+  opacity: calc(var(--on) * var(--lights-glow));
+}
+/* A twinkler's dark glass, under its lit twin: the paint's own colour by
+   day, and that colour in shadow at night. */
+.holiday-bulb.off {
+  --on: 0;
+}
+.holiday-bulb.red    { --lit: oklch(0.66 0.21 27);  --unlit: oklch(0.58 0.21 27);  --shade: oklch(0.38 0.14 25); }
+.holiday-bulb.green  { --lit: oklch(0.78 0.18 150); --unlit: oklch(0.68 0.17 150); --shade: oklch(0.42 0.11 152); }
+.holiday-bulb.white  { --lit: oklch(0.97 0.05 95);  --unlit: oklch(0.93 0.055 95); --shade: oklch(0.66 0.07 85); }
+.holiday-bulb.blue   { --lit: oklch(0.72 0.14 240); --unlit: oklch(0.63 0.15 245); --shade: oklch(0.38 0.11 250); }
+.holiday-bulb.orange { --lit: oklch(0.78 0.17 58);  --unlit: oklch(0.71 0.17 55);  --shade: oklch(0.47 0.12 50); }
+/* Cream glass on white paper has a faint edge at best, so by day it gets
+   a thin dark rim that fades out through dusk, leaving the night bulb
+   unchanged. Pure black, not the ink: the ink is a blue-grey, and a
+   tinted rim on cream reads as a dirty edge. */
+.holiday-bulb.white {
+  box-shadow:
+    inset 0 0 0 0.75px oklch(0 0 0 / calc(var(--day) * 0.14)),
+    var(--rim);
+}
+
+/* Motion. A twinkler has a bimetal strip in its base that heats, bends
+   and breaks the circuit, then cools and makes it again: the bulb clicks
+   off for a moment, at uneven intervals, and the filament takes a beat to
+   fade and to come back. Each twinkle layer holds lit twins of a few
+   bulbs and blinks on its own clock, long and unalike, so the string
+   never settles into a pattern. Those three layers are all that moves:
+   an animation on every bulb costs the 3D models their smoothness. */
+@media (prefers-reduced-motion: no-preference) {
+  /* No will-change: an opacity animation that never ends keeps its layer
+     for as long as it runs, so the hint would only repeat that. */
+  .holiday-group.twinkle {
+    animation: holiday-twinkle 7.3s linear infinite;
+  }
+  .holiday-group.t2 {
+    animation-duration: 9.1s;
+    animation-delay: -3.7s;
+  }
+  .holiday-group.t3 {
+    animation-duration: 11.9s;
+    animation-delay: -8.2s;
+  }
+}
+@keyframes holiday-twinkle {
+  0%, 41% { opacity: 1; }
+  42.5%, 46.5% { opacity: 0; }
+  49%, 83% { opacity: 1; }
+  84.5%, 92% { opacity: 0; }
+  94.5%, 100% { opacity: 1; }
+}

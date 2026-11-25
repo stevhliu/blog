@@ -3,6 +3,7 @@ import "./globals.css";
 import Script from "next/script";
 import { Analytics } from "./analytics";
 import { doge } from "./doge";
+import { HolidayLights } from "./holiday-lights";
 import { pageLightScript } from "./sky-lighting";
 import { SkyLighting } from "./sky-refresh";
 import { Stars } from "./stars";
@@ -89,6 +90,7 @@ export default function RootLayout({
       <body className="min-h-[100svh] text-[var(--color-text)]">
         <SkyLighting />
         <Stars />
+        <HolidayLights />
         {children}
         <Script id="doge-console" strategy="lazyOnload">
           {`(${doge.toString()})();`}

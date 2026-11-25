@@ -50,7 +50,7 @@ const LAYERS = [
 ];
 
 /** mulberry32: a small, good-enough PRNG that gives the same sky every build. */
-function seeded(seed: number): () => number {
+export function seeded(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
