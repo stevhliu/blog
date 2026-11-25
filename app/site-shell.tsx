@@ -32,8 +32,9 @@ export function SiteShell({
           From 1120px up the column sits in a centred block with room for the
           home page's 300px coffee pouch beside it (CurrentlyDrinking),
           550 + 128 gap + 300 = 978px: extra width goes to the outer margins,
-          not the gap. The block is the pouch's positioning context. Below
-          1120px the column sits at the inset and the pouch flows underneath.
+          not the gap. On the home page the block becomes a grid there
+          (globals.css, Home grid). Below 1120px the column sits at the inset
+          and the pouch flows underneath.
           Post pages are centred at full width, since their content template
           sets its own measure: 20px top, 40px bottom, 24px h-padding on
           mobile, 40px ≥768px. */}
@@ -48,8 +49,8 @@ export function SiteShell({
             window (globals.css, Top fade). */}
         <div aria-hidden="true" className="top-fade" />
         {variant === "chrome" ? (
-          <div className="relative min-[1120px]:mx-auto min-[1120px]:max-w-[978px]">
-            <div className="max-w-[550px]">
+          <div className="chrome-block relative min-[1120px]:mx-auto min-[1120px]:max-w-[978px]">
+            <div className="chrome-column max-w-[550px]">
               <SiteHeader />
               <main id="main">{children}</main>
             </div>

@@ -55,8 +55,8 @@ export function CurrentlyReading() {
   return (
     <section aria-labelledby="reading-heading" className="flex w-[300px] max-w-full flex-col gap-4">
       <Book3D book={BOOK} alt={ALT} className="drink-model" />
-      <div className="text-center text-[18px] leading-[1.5] text-[var(--color-text)]">
-        <h2 id="reading-heading" className="m-0 inline text-[18px] font-normal opacity-70">
+      <div className="text-center text-[14px] leading-[20px] text-[var(--color-text)]">
+        <h2 id="reading-heading" className="m-0 inline text-[14px] font-normal opacity-70">
           What&rsquo;s on the nightstand?
         </h2>{" "}
         <a href={LINK} target="_blank" rel="noopener noreferrer" className="nav-link no-underline text-inherit">

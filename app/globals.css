@@ -555,7 +555,7 @@ button:focus-visible,
   display: grid;
   /* The views column is a fixed width because each row is its own grid,
      so auto would size it per row and break the alignment. 6ch fits a
-     count up to "99,999" at the 18px view size. */
+     count up to "99,999" at the 14px view size. */
   grid-template-columns: 3.25rem minmax(0, 1fr) auto 6ch;
   column-gap: 12px;
   align-items: baseline;
@@ -575,7 +575,8 @@ button:focus-visible,
 .archive-year,
 .archive-date,
 .archive-views {
-  font-size: 18px;
+  font-size: 14px;
+  line-height: 20px;
   opacity: 0.55;
   /* Equal-width digits so dates and view counts line up down the column. */
   font-variant-numeric: tabular-nums;
@@ -1065,4 +1066,53 @@ li a,
   49%, 83% { opacity: 1; }
   84.5%, 92% { opacity: 0; }
   94.5%, 100% { opacity: 1; }
+}
+
+/* ─── Home grid ─────────────────────────────────────────── */
+/* From 1120px the coffee and the book sit beside the 550px column, level
+   with the header. They used to be absolutely positioned, which left them
+   out of the page's height, so a short list let the footer ride up beside
+   them and cut the book's caption off. As a grid they are part of the
+   page: the column's wrappers step aside (display: contents) so the
+   header, list and footer are grid items, the sidebar spans every row
+   above the footer, and the spare row stretches to whichever side is
+   taller. The block fills the window less the shell's padding, so on a
+   short page the footer still sits at the bottom. */
+@media (min-width: 1120px) {
+  .chrome-block:has(.home-aside) {
+    display: grid;
+    grid-template-columns: 550px minmax(0, 1fr) 300px;
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas:
+      "header . aside"
+      "list   . aside"
+      ".      . aside"
+      "footer . .";
+    min-height: calc(100svh - var(--page-top) - 2.5rem);
+  }
+
+  .chrome-block:has(.home-aside) :is(.chrome-column, main, .home-index) {
+    display: contents;
+  }
+
+  .chrome-block:has(.home-aside) .chrome-column > header {
+    grid-area: header;
+  }
+
+  /* In flow the header's 2rem bottom margin and the section's 3rem top
+     margin collapse into 3rem. Grid margins don't collapse, so the list
+     adds only the 1rem difference. */
+  .home-list {
+    grid-area: list;
+    margin-top: 1rem;
+  }
+
+  .home-aside {
+    grid-area: aside;
+    margin-top: 0;
+  }
+
+  .home-footer {
+    grid-area: footer;
+  }
 }

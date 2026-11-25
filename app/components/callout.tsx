@@ -23,7 +23,7 @@ export const Callout = ({ text = null, children, type = 'default' }: CalloutProp
   const styles = CALLOUT_STYLES[type];
   
   return (
-    <div className={`${styles.container} flex items-start p-3 my-6 text-base ${styles.text} border border-transparent rounded-lg`}>
+    <div className={`${styles.container} flex items-start p-3 my-6 text-[14px] leading-[20px] ${styles.text} border border-transparent rounded-lg`}>
       {children}
       {text && <span className="block grow">{text}</span>}
     </div>

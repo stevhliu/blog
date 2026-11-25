@@ -74,7 +74,7 @@ export function PostIndex({
           groups run together rather than sitting in separate blocks. The
           list fills the centred column the shell already sets, so it needs
           no column structure of its own. */}
-      <div className="post-lists">
+      <div className="post-lists home-list">
         {pageItems.map(([year, yearPosts]) => (
           <PostYearGroup key={year} year={year} posts={yearPosts} />
         ))}
@@ -82,8 +82,10 @@ export function PostIndex({
 
       {/* The coffee, then the book. Below the list on narrow screens; from
           1120px, beside the column at the top right of the centred block
-          SiteShell sets up. */}
-      <div className="mt-14 flex flex-col gap-12 min-[1120px]:absolute min-[1120px]:right-0 min-[1120px]:top-0 min-[1120px]:mt-0 min-[1120px]:w-[300px]">
+          SiteShell sets up. The layout from 1120px is a grid in
+          globals.css (Home grid), so the footer sits below whichever is
+          taller, the list or this. */}
+      <div className="home-aside mt-14 flex flex-col gap-12">
         <CurrentlyDrinking />
         <CurrentlyReading />
       </div>
@@ -93,7 +95,7 @@ export function PostIndex({
           meta line gets the full width instead of a third of it, which it
           needs now that it carries the location as well as the time. */}
       <footer
-        className={`mt-auto items-center pt-16 ${
+        className={`home-footer mt-auto items-center pt-16 ${
           totalPages > 1
             ? "grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-x-3 md:gap-x-6"
             : "flex"

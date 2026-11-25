@@ -3,7 +3,7 @@ export const Code = ({ children }) => {
     <code
       className={`
         font-code
-        [:is(p,li)_&]:text-sm
+        [:is(p,li)_&]:text-[0.9em]
         [:is(p,li)_&]:px-1.5
         [:is(p,li)_&]:py-0.5
         [:is(p,li)_&]:rounded-md

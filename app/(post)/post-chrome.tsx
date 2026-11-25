@@ -32,17 +32,17 @@ export function PostChrome({
           {post?.title ? (
             <header className="mb-7">
               {/* Allo, medium weight, tight tracking — NOT Times New Roman. */}
-              <h1 className="m-0 text-balance font-sans text-xl font-medium tracking-[-0.03em] text-[var(--color-body)]">
+              <h1 className="m-0 text-balance font-sans text-[14px] leading-[20px] font-medium tracking-[-0.03em] text-[var(--color-body)]">
                 {post.title}
               </h1>
               {post.date ? (
-                <p className="m-0 mt-3 text-[13px] leading-none tracking-[0.04em] text-[var(--color-dim)]">
+                <p className="m-0 mt-3 text-[14px] leading-[20px] tracking-[0.04em] text-[var(--color-dim)]">
                   <time className="tabular-nums">{post.date}</time>
                 </p>
               ) : null}
             </header>
           ) : null}
-          <div className="post-body text-[18px] text-[var(--color-body)]">
+          <div className="post-body text-[14px] leading-[20px] text-[var(--color-body)]">
             {children}
           </div>
           {/* /api/view only counts published posts, so drafts don't call it. */}

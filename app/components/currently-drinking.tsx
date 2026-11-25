@@ -23,8 +23,8 @@ export function CurrentlyDrinking() {
     <section aria-labelledby="drinking-heading" className="flex flex-col gap-5">
       <div className="flex w-[300px] max-w-full flex-col gap-4">
         <SkyLitModel src={MODEL} alt={ALT} cameraOrbit={CAMERA_ORBIT} className="drink-model" />
-        <div className="text-center text-[18px] leading-[1.5] text-[var(--color-text)]">
-          <h2 id="drinking-heading" className="m-0 inline text-[18px] font-normal opacity-70">
+        <div className="text-center text-[14px] leading-[20px] text-[var(--color-text)]">
+          <h2 id="drinking-heading" className="m-0 inline text-[14px] font-normal opacity-70">
             What&rsquo;s brewing?
           </h2>{" "}
           <a

@@ -9,11 +9,11 @@ export function SiteHeader() {
   return (
     <header className="mb-8">
       <section className="pb-6">
-        <aside className="text-[var(--color-text)] text-[18px] leading-[1.5]">
+        <aside className="text-[var(--color-text)] text-[14px] leading-[20px]">
           {/* text-box trims the half-leading above the cap height, so the
               top inset is measured to the letters, like the left one is.
               Browsers without text-box sit about 7px lower. */}
-          <h1 className="m-0 text-[18px] font-normal leading-[1.5] [text-box:trim-start_cap_alphabetic]">
+          <h1 className="m-0 text-[14px] font-medium leading-[20px] [text-box:trim-start_cap_alphabetic]">
             <Link href="/" className="nav-link no-underline text-inherit">
               Steven Liu
             </Link>
