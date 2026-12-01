@@ -16,8 +16,8 @@ import { StarsEffects } from "./stars-effects";
  * The field is six SVGs stacked, not one. A circle inside an SVG can't
  * have a compositor layer of its own, so twinkling 170 of them one by
  * one meant repainting the whole sky every frame for the whole visit.
- * Each SVG here is one layer, twinkled as a whole on the compositor, and
- * nothing is painted again. The six are interleaved across the sky and
+ * Each SVG here is one layer, twinkled as a whole on the compositor
+ * (stars-effects.tsx), and nothing is painted again. The six are interleaved across the sky and
  * breathe on six different clocks, so no region pulses together. Which
  * layer a star lands in leans on its height: the lower layers twinkle
  * deeper, and a star near the horizon, seen through more air, is more
@@ -39,7 +39,8 @@ const CLASSES: { name: StarClass; count: number; radius: [number, number] }[] = 
 
 /** Per layer: how far its twinkle dips (the opacity at the bottom of a
  * breath, before deep night steadies it) and how long a breath takes.
- * Odd layers glint, a quick dip, rather than breathe. */
+ * Odd layers glint, a quick dip, rather than breathe. The layer carries
+ * these as data attributes; stars-effects.tsx runs the twinkle from them. */
 const LAYERS = [
   { low: 0.86, seconds: [5, 7] },
   { low: 0.82, seconds: [6, 9] },
@@ -86,14 +87,17 @@ export function Stars() {
       {layers.map((stars, i) => {
         const { low, seconds } = LAYERS[i];
         const duration = seconds[0] + random() * (seconds[1] - seconds[0]);
-        // A negative delay starts each layer mid-breath, so none begin in step.
-        const style = {
-          "--twinkle-base": low,
-          animationDuration: `${duration.toFixed(2)}s`,
-          animationDelay: `-${(random() * duration).toFixed(2)}s`,
-        } as CSSProperties;
+        // Each layer starts part-way through a breath, so none begin in step.
+        const phase = random() * duration;
         return (
-          <svg key={i} className={i % 2 ? "sky-stars-layer glint" : "sky-stars-layer"} style={style} focusable="false">
+          <svg
+            key={i}
+            className={i % 2 ? "sky-stars-layer glint" : "sky-stars-layer"}
+            data-dip={low}
+            data-breath={duration.toFixed(2)}
+            data-phase={phase.toFixed(2)}
+            focusable="false"
+          >
             {stars.map((s, j) => (
               <circle
                 key={j}

@@ -400,10 +400,22 @@ pre.highlights {
     clamp(0, calc((-8.1 - var(--sun)) / 8.1), 1) * (0.7 + 0.3 * var(--sky-deep)) * (1 - 0.6 * var(--moon))
   );
 }
+/* Registered as a number so stars-effects.tsx can read it resolved: an
+   unregistered custom property's computed value is still the calc() text. */
+@property --sky-deep {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
 /* Each layer is one compositor layer (will-change) whose opacity is the
-   twinkle; its own duration and negative delay are set inline by
-   stars.tsx, so no two layers breathe in step. How deep a breath goes is
-   the layer's --twinkle-base, lifted toward 1 in deep night. */
+   twinkle. The twinkle itself is a Web Animations API animation that
+   stars-effects.tsx starts from the layer's data attributes, not a CSS
+   animation: its depth follows --sky-deep, and a keyframe that reads a
+   var() cannot run on the compositor (Chrome flags it as having a side
+   effect), so as a CSS animation the six layers were repainted on the main
+   thread every frame, all night, and the 3D models beside them
+   (sky-lit-model.tsx) stuttered as they turned. Plain numeric keyframes
+   stay on the compositor. */
 .sky-stars-layer {
   position: absolute;
   inset: 0;
@@ -411,7 +423,6 @@ pre.highlights {
   height: 100%;
   fill: rgb(255 250 240);
   will-change: opacity;
-  --twinkle-low: calc(var(--twinkle-base, 0.8) + (1 - var(--twinkle-base, 0.8)) * 0.7 * var(--sky-deep));
 }
 /* A star's own opacity is its class's share, times its fade toward the
    horizon (--h, inline, for the low ones). It changes once a minute, and
@@ -443,32 +454,16 @@ pre.highlights {
   transform-origin: 100% 50%;
   transform: rotate(153deg);
 }
+/* Scrolled past, or by day when every star is at zero, the layers rest
+   (stars-effects.tsx pauses their twinkle) and give their layers back. */
+.sky-stars.is-offscreen .sky-stars-layer,
+.sky-stars.is-day .sky-stars-layer {
+  will-change: auto;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .sky-stars-layer {
-    animation: star-twinkle 6s ease-in-out infinite;
-  }
-  .sky-stars-layer.glint {
-    animation-name: star-glint;
-  }
-  /* Scrolled past, or by day when every star is at zero, the layers rest. */
-  .sky-stars.is-offscreen .sky-stars-layer,
-  .sky-stars.is-day .sky-stars-layer {
-    animation-play-state: paused;
-    will-change: auto;
-  }
   .sky-meteor.is-live {
     animation: sky-meteor 1.1s linear forwards;
   }
-}
-@keyframes star-twinkle {
-  0%, 100% { opacity: 1; }
-  50% { opacity: var(--twinkle-low, 0.8); }
-}
-/* A glint holds steady and dips quickly, the way a star flickers rather
-   than breathes. */
-@keyframes star-glint {
-  0%, 40%, 60%, 100% { opacity: 1; }
-  50% { opacity: var(--twinkle-low, 0.8); }
 }
 @keyframes sky-meteor {
   0% { opacity: 0; transform: rotate(153deg) translateX(0); }
