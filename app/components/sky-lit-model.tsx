@@ -26,19 +26,28 @@ function exposureFor(adapted: number): number {
  * model-viewer gives every texture an anisotropy of 4. GPUs allow 16, which
  * keeps print legible as a surface turns toward edge-on, but it isn't
  * exposed, so this finds the three.js scene the element keeps under a
- * symbol key and sets it on every texture. Guarded: if model-viewer's
- * internals change, the model just stays at 4.
+ * symbol key and sets it on every texture. Both the colour map and the
+ * emissive map: they are the same image but separate textures once
+ * loaded, and the emissive one carries most of what is seen (four fifths
+ * of the book's print), so sharpening the colour map alone leaves the
+ * print soft. Guarded: if model-viewer's internals change, the model just
+ * stays at 4.
  */
 function sharpenTextures(viewer: HTMLElement) {
-  type Textured = { isScene?: boolean; traverse?: (fn: (o: Textured) => void) => void; material?: { map?: { anisotropy: number; needsUpdate: boolean } } };
+  type Map = { anisotropy: number; needsUpdate: boolean };
+  type Material = { map?: Map | null; emissiveMap?: Map | null };
+  type Node = { isScene?: boolean; traverse?: (fn: (o: Node) => void) => void; material?: Material | Material[] };
   const scene = Object.getOwnPropertySymbols(viewer)
-    .map((key) => (viewer as unknown as Record<symbol, Textured>)[key])
+    .map((key) => (viewer as unknown as Record<symbol, Node>)[key])
     .find((value) => value?.isScene);
   scene?.traverse?.((object) => {
-    const texture = object.material?.map;
-    if (texture) {
-      texture.anisotropy = 16;
-      texture.needsUpdate = true;
+    for (const material of [object.material ?? []].flat()) {
+      for (const texture of [material.map, material.emissiveMap]) {
+        if (texture && texture.anisotropy !== 16) {
+          texture.anisotropy = 16;
+          texture.needsUpdate = true;
+        }
+      }
     }
   });
 }
@@ -109,8 +118,14 @@ export function SkyLitModel({
   // model-viewer (and the three.js it carries) registers itself on import.
   // Loading it here keeps it out of the server render and out of every page
   // that doesn't show a model.
+  // It also lowers its resolution when frames run slow, down to a quarter,
+  // and the slow frames of loading are enough to trigger that: on a 2x
+  // screen the models were drawn at 1x and stretched, which blurs print.
+  // Two 300px viewers are cheap, so the floor is set to full resolution.
   useEffect(() => {
-    import("@google/model-viewer");
+    import("@google/model-viewer").then(({ ModelViewerElement }) => {
+      ModelViewerElement.minimumRenderScale = 1;
+    });
   }, []);
 
   const viewer = useRef<HTMLElement & { fieldOfView: string; cameraTarget: string }>(null);
